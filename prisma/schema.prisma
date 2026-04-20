@@ -1,0 +1,302 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id               String      @id @default(uuid())
+  email            String      @unique
+  senha            String
+  nome             String
+  cargoId          String
+  cargo            Cargo       @relation(fields: [cargoId], references: [id])
+  pessoa           Pessoa?
+  criadoEm         DateTime    @default(now())
+  atualizadoEm     DateTime    @updatedAt
+}
+
+model Cargo {
+  id               String       @id @default(uuid())
+  nome             String       @unique
+  permissoes       Permissao[]
+  usuarios         Usuario[]
+}
+
+model Permissao {
+  id               String       @id @default(uuid())
+  nome             String       @unique
+  chave            String       @unique // ex: 'alunos:cadastrar'
+  cargos           Cargo[]
+}
+
+model Pessoa {
+  id               String       @id @default(uuid())
+  nome             String
+  usuarioId        String?      @unique
+  usuario          Usuario?     @relation(fields: [usuarioId], references: [id])
+  cpf              String?      @unique
+  rg               String?
+  dataNascimento   DateTime
+  telefone         String?
+  endereco         String?
+  genero           String?
+  avatarUrl        String?
+  
+  aluno            Aluno?
+  professor        Professor?
+  funcionario      Funcionario?
+}
+
+model Aluno {
+  id               String       @id @default(uuid())
+  pessoaId         String       @unique
+  pessoa           Pessoa       @relation(fields: [pessoaId], references: [id])
+  matricula        String       @unique
+  status           StatusAluno  @default(MATRICULADO)
+  turmaId          String?
+  turma            Turma?       @relation(fields: [turmaId], references: [id])
+  dataMatricula    DateTime     @default(now())
+}
+
+enum StatusAluno {
+  MATRICULADO
+  TRANCADO
+  TRANSFERIDO
+  FORMADO
+  INATIVO
+}
+
+model Professor {
+  id                String       @id @default(uuid())
+  pessoaId          String       @unique
+  pessoa            Pessoa       @relation(fields: [pessoaId], references: [id])
+  titulacao         String
+  cargaHorariaMax   Int          // em minutos por semana
+  tipoContrato      String       // EFETIVO, TEMPORARIO
+  status            String       @default("ATIVO")
+  
+  // Dados Caucaia 2026
+  dataAdmissaoRede   DateTime?
+  dataAdmissaoInstituicao DateTime?
+  categoriaP        String?      // P1, P2, P3
+  isAlfabetizador   Boolean      @default(false)
+  estagioProbatorioConcluido Boolean @default(false)
+  isReadaptado      Boolean      @default(false)
+  possuiFormacaoAEE Boolean      @default(false)
+  
+  instituicaoId     String?
+  instituicao       Instituicao? @relation(fields: [instituicaoId], references: [id])
+  
+  alocacoes         Alocacao[]
+  disciplinas       Disciplina[]
+  ocorrencias       OcorrenciaFuncional[]
+  observacoes       String?
+}
+
+model Funcionario {
+  id               String       @id @default(uuid())
+  pessoaId         String       @unique
+  pessoa            Pessoa       @relation(fields: [pessoaId], references: [id])
+  cargo            String
+  departamento     String
+  turno            String
+  status           String       @default("ATIVO")
+  
+  instituicaoId     String?
+  instituicao       Instituicao? @relation(fields: [instituicaoId], references: [id])
+  
+  ocorrencias      OcorrenciaFuncional[]
+}
+
+model Instituicao {
+  id               String       @id @default(uuid())
+  nome             String
+  codigoINEP       String?      @unique
+  tipo             String       @default("REGULAR") // INDIGENA, QUILOMBOLA, CAMPO, REGULAR
+  isTempoIntegral  Boolean      @default(false)
+  endereco         String?
+  email            String?
+  telefone         String?
+  logoUrl          String?
+  lat              Float?
+  long             Float?
+  
+  professores      Professor[]
+  funcionarios     Funcionario[]
+  turmas           Turma[]
+}
+
+model OcorrenciaFuncional {
+  id               String       @id @default(uuid())
+  data             DateTime     @default(now())
+  tipo             String       // EXONERACAO, AFASTAMENTO, LICENCA, PAD, ELOGIO
+  documento        String?      // ex: Portaria 983
+  descricao        String?
+  bloqueiaAlocacao Boolean      @default(true)
+  
+  professorId      String?
+  professor        Professor?   @relation(fields: [professorId], references: [id])
+  
+  funcionarioId    String?
+  funcionario      Funcionario? @relation(fields: [funcionarioId], references: [id])
+
+  criadoEm         DateTime     @default(now())
+  atualizadoEm     DateTime     @updatedAt
+}
+
+model NivelEnsino {
+  id               String       @id @default(uuid())
+  nome             String       @unique
+  series           Serie[]
+}
+
+model Serie {
+  id               String       @id @default(uuid())
+  nivelId          String
+  nivel            NivelEnsino  @relation(fields: [nivelId], references: [id])
+  nome             String
+  idadeMin         Int
+  idadeMax         Int
+  turmas           Turma[]
+  matriz           MatrizItem[]
+}
+
+model MatrizItem {
+  id               String       @id @default(uuid())
+  serieId          String
+  serie            Serie        @relation(fields: [serieId], references: [id])
+  disciplinaId     String
+  disciplina       Disciplina   @relation(fields: [disciplinaId], references: [id])
+  cargaHoraria     Int          // em horas/aula semanais
+  area             String?      // ex: Formação Geral, Parte Diversificada
+}
+
+model Turma {
+  id               String       @id @default(uuid())
+  serieId          String
+  serie            Serie        @relation(fields: [serieId], references: [id])
+  codigo           String       @unique
+  turno            String
+  capacidadeMax    Int
+  salaId           String?
+  sala             Sala?        @relation(fields: [salaId], references: [id])
+  
+  instituicaoId     String?
+  instituicao       Instituicao? @relation(fields: [instituicaoId], references: [id])
+  isTempoIntegral   Boolean      @default(false)
+
+  alunos           Aluno[]
+  alocacoes        Alocacao[]
+  grade            GradeHoraria[]
+  status           String       @default("ATIVO")
+}
+
+model Sala {
+  id               String       @id @default(uuid())
+  nome             String
+  capacidade       Int
+  tipo             String
+  bloco            String?
+  turmas           Turma[]
+}
+
+model Disciplina {
+  id               String       @id @default(uuid())
+  nome             String       @unique
+  codigo           String       @unique
+  areaConhecimento String
+  cargaHoraria     Int          // em minutos por semana
+  cor              String?      // Hex de cor selecionável
+  professores      Professor[]
+  alocacoes        Alocacao[]
+  matriz           MatrizItem[]
+  status           String       @default("ATIVO")
+}
+
+model Alocacao {
+  id               String       @id @default(uuid())
+  professorId      String
+  professor        Professor    @relation(fields: [professorId], references: [id])
+  turmaId          String
+  turma            Turma        @relation(fields: [turmaId], references: [id])
+  disciplinaId     String
+  disciplina       Disciplina   @relation(fields: [disciplinaId], references: [id])
+  grade            GradeHoraria[]
+  anoLetivoId      String
+  cargaHoraria     Int          @default(0) // em horas/aula
+
+  @@unique([professorId, turmaId, disciplinaId])
+}
+
+model GradeHoraria {
+  id               String       @id @default(uuid())
+  turmaId          String
+  turma            Turma        @relation(fields: [turmaId], references: [id])
+  diaSemana        Int          // 1-7
+  horaInicio       String       // HH:mm
+  horaFim          String       // HH:mm
+  alocacaoId       String?
+  alocacao         Alocacao?    @relation(fields: [alocacaoId], references: [id])
+}
+
+model AnoLetivo {
+  id               String       @id @default(uuid())
+  nome             String       @unique // ex: 2026
+  dataInicio       DateTime
+  dataFim          DateTime
+  metaDiasLetivos  Int          @default(200)
+  eventos          EventoCalendario[]
+}
+
+model PeriodoLetivo {
+  id               String       @id @default(uuid())
+  anoLetivoId      String
+  nome             String       // ex: 1º Bimestre
+  dataInicio       DateTime
+  dataFim          DateTime
+}
+
+model EventoCalendario {
+  id               String       @id @default(uuid())
+  anoLetivoId      String
+  anoLetivo        AnoLetivo    @relation(fields: [anoLetivoId], references: [id])
+  data             DateTime
+  tipo             TipoEvento
+  descricao        String
+  ehLetivo         Boolean      @default(true)
+}
+
+enum TipoEvento {
+  AULA
+  FERIADO
+  RECESSO
+  REUNIAO_PEDAGOGICA
+  EXAME
+  OUTRO
+}
+
+model EventoInstitucional {
+  id               String       @id @default(uuid())
+  titulo           String
+  descricao        String?
+  tipo             String
+  dataInicio       DateTime
+  dataFim          DateTime
+  local            String?
+  responsavelId    String?
+  status           String       @default("PLANEJADO")
+  participantes    ParticipanteEvento[]
+}
+
+model ParticipanteEvento {
+  id               String       @id @default(uuid())
+  eventoId         String
+  evento           EventoInstitucional @relation(fields: [eventoId], references: [id])
+  pessoaId         String
+  confirmado       Boolean      @default(false)
+  presente         Boolean      @default(false)
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --brand-blue: #1d70b8;
+  --brand-blue-hover: #15558c;
+  --brand-blue-soft: #f0f7ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #020617;
+    --foreground: #f8fafc;
+    --brand-blue-soft: rgba(29, 112, 184, 0.1);
+  }
+}
+
+/* Custom theme extension via CSS (Tailwind v4 approach) */
+@theme {
+  --color-brand-blue: #1d70b8;
+  --color-brand-blue-hover: #15558c;
+  --color-brand-blue-soft: #f0f7ff;
+  --border-radius-3xl: 1.5rem;
+  --border-radius-4xl: 2rem;
+  --shadow-premium: 0 10px 40px -10px rgba(0, 75, 135, 0.1);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Component Classes */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+.premium-card {
+  background: white;
+  border: 1px solid #f1f5f9;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 24px -6px rgba(0, 75, 135, 0.07);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.premium-card:hover {
+  box-shadow: 0 20px 48px -12px rgba(0, 75, 135, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  .premium-card {
+    background: #0f172a;
+    border-color: #1e293b;
+  }
+}
+
+.btn-primary {
+  background: #1d70b8;
+  color: white;
+  font-weight: 900;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 24px -4px rgba(29, 112, 184, 0.35);
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: #15558c;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Modern Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb { background: #1e293b; }
+}
